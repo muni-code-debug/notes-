@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+
+{% block title %}My Notes | Notes Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2>My Notes</h2>
+    <p class="text-muted mb-0">Logged in as {{ username }}</p>
+  </div>
+  <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary">Logout</a>
+</div>
+
+<div class="mb-4 d-flex flex-wrap align-items-center gap-2">
+  <a href="{{ url_for('new_note') }}" class="btn btn-primary">Add note</a>
+  {% if selected_note %}
+    <a href="{{ url_for('notes', selected=selected_note.id, action='view') }}" class="btn btn-outline-secondary">View</a>
+    <a href="{{ url_for('notes', selected=selected_note.id, action='edit') }}" class="btn btn-outline-primary">Edit</a>
+    <form method="post" action="{{ url_for('delete_note', note_id=selected_note.id) }}" class="d-inline">
+      <button type="submit" class="btn btn-outline-danger">Delete</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notes %}
+  <div class="row">
+    <div class="col-lg-3">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="card-title">My Notes</h5>
+          <div class="list-group">
+            {% for note in notes %}
+              <a href="{{ url_for('notes', selected=note.id) }}" class="list-group-item list-group-item-action{% if selected_note and note.id == selected_note.id %} active{% endif %}">
+                <div class="fw-bold">{{ note.title }}</div>
+                <small class="text-muted">{{ note.updated_at }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          {% if action == 'view' and selected_note %}
+            <div class="mb-3">
+              <h4 class="mb-1">{{ selected_note.title }}</h4>
+              <p class="text-muted mb-0">Created: {{ selected_note.created_at }} | Updated: {{ selected_note.updated_at }}</p>
+            </div>
+            <p class="card-text">{{ selected_note.content }}</p>
+          {% elif action == 'edit' and selected_note %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h4 class="mb-1">Edit note</h4>
+                <p class="text-muted mb-0">Update the note content below.</p>
+              </div>
+            </div>
+            <form method="post" action="{{ url_for('edit_note', note_id=selected_note.id) }}">
+              <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" class="form-control" id="title" name="title" value="{{ selected_note.title }}" required>
+              </div>
+              <div class="mb-3">
+                <label for="content" class="form-label">Content</label>
+                <textarea class="form-control" id="content" name="content" rows="8" required>{{ selected_note.content }}</textarea>
+              </div>
+              <button type="submit" class="btn btn-primary">Update note</button>
+              <a href="{{ url_for('notes', selected=selected_note.id, action='view') }}" class="btn btn-secondary ms-2">Cancel</a>
+            </form>
+          {% else %}
+            <div class="alert alert-info">Click View on a note from the left sidebar to see its full content.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-info">No notes yet. Add your first note above.</div>
+{% endif %}
+{% endblock %}

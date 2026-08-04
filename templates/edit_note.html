@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}Edit Note | Notes Management{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Edit Note</h2>
+    <form method="post">
+      <div class="mb-3">
+        <label for="title" class="form-label">Title</label>
+        <input type="text" class="form-control" id="title" name="title" value="{{ note.title }}" required>
+      </div>
+      <div class="mb-3">
+        <label for="content" class="form-label">Content</label>
+        <textarea class="form-control" id="content" name="content" rows="6" required>{{ note.content }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Update note</button>
+      <a href="{{ url_for('notes') }}" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
